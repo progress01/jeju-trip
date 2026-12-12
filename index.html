@@ -114,6 +114,23 @@ header h1{font-size:clamp(28px,6vw,42px);line-height:1.1}
 .mk.stay{border-radius:6px;background:#1c2321!important}
 .mk.pocket{background:#fff!important;color:#5b6663;border:2px dashed #5b6663;font-size:11px}
 .leaflet-container{font-family:var(--f-body)}
+.food .fhead{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:10px}
+.food .fil{display:flex;gap:6px;flex-wrap:wrap}
+.food .fil .chip{padding:4px 12px;font-size:14px;background:var(--card)}
+.food .fil .chip[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.food .acts .chip{text-decoration:none;color:inherit;padding:3px 10px}
+.food .area{font:700 15px/1.3 var(--f-body);margin:18px 2px 8px}
+.food .fc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.food .fc .t{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.food .fc .nm{font-weight:700;font-size:16px}
+.food .fc .ko{color:var(--muted,#6b7572);font-size:13px}
+.food .fc .tag{font-size:12px;padding:2px 8px;border-radius:999px;background:#f2ede6;color:#5b6663}
+.food .fc .tag.on{background:var(--tang-soft);color:var(--ink)}
+.food .fc .ln{font-size:14px;margin-top:6px;line-height:1.55}
+.food .fc .ln b{font-weight:600;color:var(--muted,#6b7572);margin-right:6px}
+.food .fc .ask{margin-top:8px;padding:8px 10px;border-radius:10px;background:#fff7e8;font-size:13.5px;line-height:1.5}
+.food .fc .acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+
 /* budget */
 .tbl{border-collapse:collapse;width:100%;font-size:14px}
 .tbl th,.tbl td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
@@ -304,6 +321,7 @@ footer{font-size:12px;color:var(--muted)}
       <button data-view="day"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M8 14h3M8 17h6"/></svg><span>每日行程</span></button>
       <button data-view="board"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg><span>總覽看板</span></button>
       <button data-view="map"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-6.2-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.4"/></svg><span>地圖</span></button>
+      <button data-view="food"><svg viewBox="0 0 24 24"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 21V3c-2.2 1.3-3.5 4-3.5 7.5V13H16"/></svg><span>美食</span></button>
       <button data-view="cost"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 9l1.6 6.5L12 10l1.9 5.5L15.5 9M8 12h8"/></svg><span>費用</span></button>
       <button data-view="todo" class="wide-only"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg><span>待辦</span></button>
       <button data-view="log" class="wide-only"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>修改紀錄</span></button>
@@ -438,6 +456,7 @@ function render(){
   else if(S.view==="day"){main.append(renderDayView(data,D.mark));fillLegs(dayOf(data,S.day))}
   else if(S.view==="map"){main.append(renderMapView(data));drawMap(data)}
   else if(S.view==="cost")main.append(renderCost(data));
+  else if(S.view==="food")main.append(renderFood(data));
   else if(S.view==="todo")main.append(renderTodo(data));
   else if(S.view==="more")main.append(renderMore(data));
   else main.append(renderLog());
@@ -567,6 +586,38 @@ function renderTodo(data){
   return p;
 }
 
+
+/* ================= food ================= */
+let foodFilter="all";
+function foodQuestions(data){
+  const lines=["濟州島美食想請教大家（12 月中旬、6 個大人自駕）："];let n=0;
+  for(const f of data.foods||[])for(const q of f.ask||[]){n++;lines.push(`${n}. ${f.name}${f.ko?`（${f.ko}）`:""}：${q}`)}
+  return n?lines.join("\n"):"";
+}
+function renderFood(data){
+  const foods=data.foods||[];const out=h("div",{class:"food"});
+  const nAsk=foods.reduce((a,f)=>a+(f.ask||[]).length,0);
+  const fb=(k,label)=>h("button",{class:"chip","aria-pressed":String(foodFilter===k),onclick:()=>{foodFilter=k;render()}},label);
+  out.append(h("div",{class:"fhead"},
+    h("div",{class:"fil"},fb("all","全部"),fb("on","已排入行程"),fb("pocket","口袋名單"),fb("ask",`待補資訊 ${nAsk}`)),
+    nAsk?h("button",{class:"btn ghost",onclick:async()=>{const txt=foodQuestions(data);try{await navigator.clipboard.writeText(txt);toast("已複製待補問題，可以貼到社群")}catch(e){prompt("複製下面的文字",txt)}}},"複製待補問題"):null));
+  out.append(h("p",{class:"small muted",style:"margin:0 2px"},"店家資料來自試算表和網路查證，營業時間以現場為準。要補資訊可以按「複製待補問題」貼到社群問。"));
+  const show=foods.filter(f=>foodFilter==="all"||(foodFilter==="on"&&f.status==="已排入")||(foodFilter==="pocket"&&f.status!=="已排入")||(foodFilter==="ask"&&(f.ask||[]).length));
+  const areas=[...new Set(show.map(f=>f.area))];
+  if(!show.length)out.append(h("p",{class:"muted"},"沒有符合的店家"));
+  for(const a of areas){out.append(h("div",{class:"area"},a));
+    for(const f of show.filter(x=>x.area===a)){
+      const naver=f.ko?"https://map.naver.com/p/search/"+encodeURIComponent(f.ko):null;
+      const ln=(k,v)=>v?h("div",{class:"ln"},h("b",{},k),v):null;
+      out.append(h("div",{class:"fc"},
+        h("div",{class:"t"},h("span",{class:"nm"},f.name),f.ko?h("span",{class:"ko"},f.ko):null,
+          h("span",{class:"tag"},f.cat),f.day?h("span",{class:"tag"+(f.status==="已排入"?" on":"")},f.day):null),
+        ln("吃什麼",f.eat),ln("營業",f.hours),ln("價格",f.price),ln("備註",f.note),
+        (f.ask||[]).length?h("div",{class:"ask"},"待補：",...f.ask.map((q,i)=>h("span",{},(i?"／":"")+q))):null,
+        h("div",{class:"acts"},f.link?h("a",{class:"chip",href:f.link,target:"_blank",rel:"noopener"},"店家連結"):null,f.link2?h("a",{class:"chip",href:f.link2,target:"_blank",rel:"noopener"},"Google 地圖"):null,
+          naver?h("a",{class:"chip",href:naver,target:"_blank",rel:"noopener"},"Naver 地圖"):null)))}}
+  return out;
+}
 /* ================= drag ================= */
 let sortables=[];
 function setupSortable(){
