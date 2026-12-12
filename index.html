@@ -129,6 +129,10 @@ header h1{font-size:clamp(28px,6vw,42px);line-height:1.1}
 .food .fc .ln{font-size:14px;margin-top:6px;line-height:1.55}
 .food .fc .ln b{font-weight:600;color:var(--muted,#6b7572);margin-right:6px}
 .food .fc .ask{margin-top:8px;padding:8px 10px;border-radius:10px;background:#fff7e8;font-size:13.5px;line-height:1.5}
+.food .fc .tag.link{border:0;cursor:pointer;font:inherit;font-size:12px;text-decoration:underline;text-underline-offset:2px}
+.chip.foodlink{text-decoration:none;color:inherit;font-size:12px;padding:1px 8px;background:var(--tang-soft);border-color:transparent}
+@keyframes flashbg{0%{box-shadow:0 0 0 3px var(--tang)}100%{box-shadow:0 0 0 3px transparent}}
+.flash{animation:flashbg 1.6s ease-out 1}
 .food .fc .acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
 
 /* budget */
@@ -496,8 +500,15 @@ function cardEl(it,mark,detailed){
     h("div",{class:"body"},it.time?h("span",{class:"tm"},it.time):null,h("b",{},it.name),tag?h("span",{class:"chgtag"},tag):null,it.by?h("span",{class:"by"},it.by+" 提"):null,
       detailed&&it.desc?h("span",{class:"desc"},it.desc):null,
       it.price?h("div",{},h("span",{class:"tix"},it.price)):null,
-      detailed&&it.map?h("div",{style:"margin-top:3px"},mapLinks(it.map),it.approx?h("span",{class:"approx"}," 位置是大概的"):null):null));
+      detailed&&it.map?h("div",{style:"margin-top:3px"},mapLinks(it.map),it.approx?h("span",{class:"approx"}," 位置是大概的"):null):null,
+      detailed?foodChips(it.id):null));
 }
+function foodChips(iid){const fs=(shown().foods||[]).filter(f=>f.itemId===iid);if(!fs.length)return null;
+  return h("div",{style:"margin-top:4px;display:flex;gap:4px;flex-wrap:wrap"},...fs.map(f=>h("a",{class:"chip foodlink",href:"#",onclick:e=>{e.preventDefault();e.stopPropagation();goToFood(f.id)}},"🍴 "+f.name)))}
+function flash(el){if(!el)return;el.scrollIntoView({block:"center",behavior:"smooth"});el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash")}
+function goToItem(dayId,itemId){S.view="day";S.day=dayId;render();scrollTo({top:0});
+  setTimeout(()=>{const el=itemId&&document.querySelector(`.card[data-id="${itemId}"]`);if(el)flash(el)},120)}
+function goToFood(fid){S.view="food";foodFilter="all";render();setTimeout(()=>flash(document.querySelector(`.fc[data-fid="${fid}"]`)),80)}
 function listEl(data,key,mark,detailed){
   const items=getList(data,key)||[];
   return h("div",{class:"listwrap"},h("div",{class:"list","data-list":key},items.map(it=>cardEl(it,mark,detailed))),
@@ -609,9 +620,9 @@ function renderFood(data){
     for(const f of show.filter(x=>x.area===a)){
       const naver=f.ko?"https://map.naver.com/p/search/"+encodeURIComponent(f.ko):null;
       const ln=(k,v)=>v?h("div",{class:"ln"},h("b",{},k),v):null;
-      out.append(h("div",{class:"fc"},
+      out.append(h("div",{class:"fc","data-fid":f.id},
         h("div",{class:"t"},h("span",{class:"nm"},f.name),f.ko?h("span",{class:"ko"},f.ko):null,
-          h("span",{class:"tag"},f.cat),f.day?h("span",{class:"tag"+(f.status==="已排入"?" on":"")},f.day):null),
+          h("span",{class:"tag"},f.cat),f.day?(f.dayId?h("button",{class:"tag link"+(f.status==="已排入"?" on":""),title:"看這天的行程",onclick:()=>goToItem(f.dayId,f.itemId)},f.day+" ›"):h("span",{class:"tag"},f.day)):null),
         ln("吃什麼",f.eat),ln("營業",f.hours),ln("價格",f.price),ln("備註",f.note),
         (f.ask||[]).length?h("div",{class:"ask"},"待補：",...f.ask.map((q,i)=>h("span",{},(i?"／":"")+q))):null,
         h("div",{class:"acts"},f.link?h("a",{class:"chip",href:f.link,target:"_blank",rel:"noopener"},"店家連結"):null,f.link2?h("a",{class:"chip",href:f.link2,target:"_blank",rel:"noopener"},"Google 地圖"):null,
