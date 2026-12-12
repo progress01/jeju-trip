@@ -110,9 +110,9 @@ header h1{font-size:clamp(28px,6vw,42px);line-height:1.1}
 .maplegend{display:flex;flex-direction:column;gap:8px;font-size:14px}
 .maplegend .lg{display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px}
 .sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-.mk{width:24px;height:24px;border-radius:50%;color:#fff;font:700 12px/24px var(--f-body);text-align:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.mk{box-sizing:border-box;width:24px;height:24px;border-radius:50%;color:#fff;font:700 12px/1 var(--f-body);display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
 .mk.stay{border-radius:6px;background:#1c2321!important}
-.mk.pocket{background:#fff!important;color:#5b6663;border:2px dashed #5b6663;font-size:10px}
+.mk.pocket{background:#fff!important;color:#5b6663;border:2px dashed #5b6663;font-size:11px}
 .leaflet-container{font-family:var(--f-body)}
 /* budget */
 .tbl{border-collapse:collapse;width:100%;font-size:14px}
