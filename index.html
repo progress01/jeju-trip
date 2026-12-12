@@ -519,7 +519,8 @@ function renderDayView(data,mark){
     (l.pro||l.con)?h("div",{class:"pc"},h("div",{},h("b",{},"優點"),l.pro||"—"),h("div",{},h("b",{},"代價"),l.con||"—")):null,
     listEl(data,keyOf(d.id,l.id),mark,true),
     (l.notes||[]).length?h("ul",{class:"flags"},l.notes.map(n=>h("li",{},n))):null)));
-  const out=h("div",{},chips,h("div",{style:"margin-top:12px"},head),lanes);
+  const notesBox=(d.notes||[]).length?h("section",{class:"block",style:"margin-top:14px"},h("h3",{},"待討論",h("span",{class:"small muted",style:"font-family:var(--f-body);font-weight:400"},"　"+d.notes.length+" 項")),h("ul",{class:"flags"},d.notes.map(n=>h("li",{},n)))):null;
+  const out=h("div",{},chips,h("div",{style:"margin-top:12px"},head),notesBox,lanes);
   if(isPending(d))out.append(h("p",{class:"note",style:"margin:12px 0 0"},editable()?"討論好之後，在選中的方案旁按「定案選這個」，其他方案會收到下面，隨時可以改選。":"這天還沒定案。打開「編輯模式」可以選定一個方案。"));
   if((d.archived||[]).length)out.append(h("section",{class:"block"},h("h3",{},"沒選的方案"),
     ...d.archived.map(l=>h("div",{class:"arch"},
@@ -528,7 +529,6 @@ function renderDayView(data,mark){
       h("ol",{},l.items.map(i=>h("li",{},(i.time?i.time+"　":"")+i.name))))),
     editable()&&d.decided?h("div",{},h("button",{class:"btn ghost",onclick:()=>{commit(dd=>undecideDay(dayOf(dd,d.id)));toast("已取消定案")}},"取消定案，回到並排比較")):null));
   if(editable())out.append(h("div",{style:"margin-top:10px"},h("button",{class:"btn ghost",onclick:()=>addLane(d.id)},d.lanes.some(l=>l.option)?"＋ 新增一個方案":"＋ 新增分組／方案")));
-  if((d.notes||[]).length)out.append(h("section",{class:"block"},h("h3",{},"待討論"),h("ul",{class:"flags"},d.notes.map(n=>h("li",{},n)))));
   setTimeout(()=>{const t=document.querySelector(`.daychips button[aria-pressed="true"]`);if(t)t.parentNode.scrollLeft=t.offsetLeft-t.parentNode.clientWidth/2+t.offsetWidth/2},0);
   if(!editable())setTimeout(()=>out.append(h("div",{class:"swipehint"},"← 左右滑動換一天 →")),0);
   out.append(h("section",{class:"block"},h("h3",{},"口袋名單",h("span",{class:"small muted",style:"font-family:var(--f-body);font-weight:400"},"　還沒排進行程的備選")),h("div",{class:"dv"},listEl(data,keyOf(d.id,"_pocket"),mark,true))));
