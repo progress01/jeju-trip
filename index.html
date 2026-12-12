@@ -114,6 +114,21 @@ header h1{font-size:clamp(28px,6vw,42px);line-height:1.1}
 .mk.stay{border-radius:6px;background:#1c2321!important}
 .mk.pocket{background:#fff!important;color:#5b6663;border:2px dashed #5b6663;font-size:11px}
 .leaflet-container{font-family:var(--f-body)}
+.park{margin-top:4px;font-size:13.5px;line-height:1.5;display:flex;gap:6px;align-items:flex-start}
+.park b{flex:none;font-size:11.5px;font-weight:700;color:#fff;background:#3b6ea5;border-radius:5px;padding:1px 6px;margin-top:2px}
+.stay .park{justify-content:flex-end;text-align:left;max-width:420px}
+@media (max-width:520px){.stay .park{justify-content:flex-start}}
+.pk .pday{margin:16px 2px 6px;font:700 15px/1.3 var(--f-body)}
+.pk .prow,.wx .lk{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.pk .prow .n{font-weight:700}.pk .prow .tm{color:var(--muted);font-size:13px;margin-right:6px}
+.pk .prow .tx{font-size:14px;margin-top:3px;line-height:1.55}
+.wx table{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.wx th,.wx td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.wx th{font-size:12px;color:var(--muted);font-weight:600}
+.wx .loc{margin:16px 2px 6px;font:700 15px/1.3 var(--f-body)}
+.wx .tblwrap{overflow-x:auto}
+.wx td.bad{color:#b4371c;font-weight:700}
+.wx .lk a{font-weight:700;color:inherit}.wx .lk div{font-size:13.5px;color:var(--muted);margin-top:2px;line-height:1.5}
 .food .fhead{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:10px}
 .food .fil{display:flex;gap:6px;flex-wrap:wrap}
 .food .fil .chip{padding:4px 12px;font-size:14px;background:var(--card)}
@@ -328,6 +343,8 @@ footer{font-size:12px;color:var(--muted)}
       <button data-view="food"><svg viewBox="0 0 24 24"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 21V3c-2.2 1.3-3.5 4-3.5 7.5V13H16"/></svg><span>美食</span></button>
       <button data-view="cost"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 9l1.6 6.5L12 10l1.9 5.5L15.5 9M8 12h8"/></svg><span>費用</span></button>
       <button data-view="todo" class="wide-only"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg><span>待辦</span></button>
+      <button data-view="park" class="wide-only"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M10 16V8h3a2.5 2.5 0 0 1 0 5h-3"/></svg><span>停車</span></button>
+      <button data-view="wx" class="wide-only"><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.5"/><path d="M9 2.5v1.5M2.5 9H4M4.4 4.4l1 1M13.6 4.4l-1 1M8 20h9a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6 1.5A2.8 2.8 0 0 0 8 20z"/></svg><span>天氣</span></button>
       <button data-view="log" class="wide-only"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>修改紀錄</span></button>
       <button data-view="more" class="narrow-only"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/></svg><span>更多</span></button>
     </div>
@@ -445,7 +462,7 @@ function render(){
     const inp=h("input",{type:"date",id:"f-start2"});inp.value=ls.get(LS_START)||"";
     openDlg(h("h3",{},"設定出發日"),h("p",{class:"note",style:"margin:0"},"只存在這台裝置，不會放到網站上。設了就會顯示倒數，旅行中打開會直接跳到當天。"),h("label",{},"出發日（Day 1）",inp),
       h("div",{class:"acts"},h("button",{class:"btn ghost",value:"cancel"},"取消"),h("button",{type:"button",class:"btn tang",onclick:()=>{if(inp.value)ls.set(LS_START,inp.value);else ls.del(LS_START);dlg.close();updateCountdown()}},"儲存")))}},"設定出發日（只存在這台裝置）"));
-  document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.view===S.view||(b.dataset.view==="more"&&["todo","log"].includes(S.view)))));
+  document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.view===S.view||(b.dataset.view==="more"&&["todo","log","park","wx"].includes(S.view)))));
   ls.set("jeju-view",JSON.stringify({view:S.view,day:S.day}));
   const sw=$("#editmode");sw.checked=S.edit;sw.disabled=!!S.alt;
   $("#editsw").className="editsw"+(S.alt?" off":editable()?" on":"");
@@ -461,6 +478,8 @@ function render(){
   else if(S.view==="map"){main.append(renderMapView(data));drawMap(data)}
   else if(S.view==="cost")main.append(renderCost(data));
   else if(S.view==="food")main.append(renderFood(data));
+  else if(S.view==="park")main.append(renderPark(data));
+  else if(S.view==="wx")main.append(renderWx(data));
   else if(S.view==="todo")main.append(renderTodo(data));
   else if(S.view==="more")main.append(renderMore(data));
   else main.append(renderLog());
@@ -500,6 +519,7 @@ function cardEl(it,mark,detailed){
     h("div",{class:"body"},it.time?h("span",{class:"tm"},it.time):null,h("b",{},it.name),tag?h("span",{class:"chgtag"},tag):null,it.by?h("span",{class:"by"},it.by+" 提"):null,
       detailed&&it.desc?h("span",{class:"desc"},it.desc):null,
       it.price?h("div",{},h("span",{class:"tix"},it.price)):null,
+      detailed&&it.park?h("div",{class:"park"},h("b",{},"停車"),h("span",{},it.park)):null,
       detailed&&it.map?h("div",{style:"margin-top:3px"},mapLinks(it.map),it.approx?h("span",{class:"approx"}," 位置是大概的"):null):null,
       detailed?foodChips(it.id):null));
 }
@@ -539,7 +559,7 @@ function renderDayView(data,mark){
   const chips=h("div",{class:"daychips"},data.days.map(x=>h("button",{"aria-pressed":String(x.id===d.id),onclick:()=>{S.day=x.id;render()}},x.date+" "+x.short)));
   const head=h("div",{class:"dayhead"},
     h("div",{},h("div",{class:"eyebrow"},d.date+"（"+d.dow+"）"),h("h2",{},d.title)),
-    h("div",{class:"stay"},h("span",{class:"muted small"},"住宿・"+(d.stay.area||"—")),d.stay.name?h("b",{},d.stay.name):null,d.stay.note?h("span",{class:"muted small"},d.stay.note):null,mapLinks(d.stay.map),
+    h("div",{class:"stay"},h("span",{class:"muted small"},"住宿・"+(d.stay.area||"—")),d.stay.name?h("b",{},d.stay.name):null,d.stay.note?h("span",{class:"muted small"},d.stay.note):null,d.stay.park?h("span",{class:"park small"},h("b",{},"停車"),h("span",{},d.stay.park)):null,mapLinks(d.stay.map),
       editable()?h("button",{class:"btn ghost",style:"margin-top:6px",onclick:()=>openDay(d.id)},"編輯這天"):null));
   const lanes=h("div",{class:"lanes dv"},d.lanes.map(l=>h("div",{class:"lanebox"},
     (d.lanes.length>1||l.label)?h("h3",{},h("span",{},l.label||"",d.decided&&d.decided.lane===l.id?h("span",{class:"pill ok",style:"margin-left:8px;vertical-align:3px"},"已定案"):null),
@@ -564,7 +584,7 @@ function renderDayView(data,mark){
   out.append(h("section",{class:"block"},h("h3",{},"口袋名單",h("span",{class:"small muted",style:"font-family:var(--f-body);font-weight:400"},"　還沒排進行程的備選")),h("div",{class:"dv"},listEl(data,keyOf(d.id,"_pocket"),mark,true))));
   return out;
 }
-const ICON={todo:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>',log:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+const ICON={park:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M10 16V8h3a2.5 2.5 0 0 1 0 5h-3"/>',wx:'<circle cx="9" cy="9" r="3.5"/><path d="M9 2.5v1.5M2.5 9H4M4.4 4.4l1 1M13.6 4.4l-1 1M8 20h9a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6 1.5A2.8 2.8 0 0 0 8 20z"/>',todo:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>',log:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   img:'<rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/>',xlsx:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/>',
   share:'<circle cx="17" cy="5.5" r="2.5"/><circle cx="7" cy="12" r="2.5"/><circle cx="17" cy="18.5" r="2.5"/><path d="M9.2 10.8l5.6-3.6M9.2 13.2l5.6 3.6"/>',save:'<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>'};
 function svgIcon(k){const s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("viewBox","0 0 24 24");s.innerHTML=ICON[k];return s}
@@ -573,6 +593,8 @@ function renderMore(data){
   const row=(k,t,sub,fn)=>h("button",{class:"morebtn",onclick:fn},svgIcon(k),h("span",{},t,sub?h("small",{},sub):null));
   return h("div",{class:"more"},
     row("todo","待辦清單",left?`還有 ${left} 項沒完成`:"都完成了",()=>{S.view="todo";render();scrollTo({top:0})}),
+    row("park","停車總覽","每天停哪裡、多少錢、要注意什麼",()=>{S.view="park";render();scrollTo({top:0})}),
+    row("wx","天氣與路況","行程期間天氣預報、1100 道路管制、官方查詢連結",()=>{S.view="wx";render();scrollTo({top:0})}),
     row("log","修改紀錄","每次存檔改了什麼，也能叫回舊版本",()=>{S.view="log";render();scrollTo({top:0})}),
     row("img","行程長圖","整趟行程一張圖，傳到 LINE 給長輩看",()=>makeImage().catch(()=>toast("產生圖片失敗"))),
     row("xlsx","匯出 Excel","跟原本總表一樣的格式",()=>{try{exportXlsx()}catch(e){toast("匯出失敗")}}),
@@ -629,6 +651,65 @@ function renderFood(data){
           naver?h("a",{class:"chip",href:naver,target:"_blank",rel:"noopener"},"Naver 地圖"):null)))}}
   return out;
 }
+
+/* ================= parking overview ================= */
+function renderPark(data){
+  const out=h("div",{class:"pk"});
+  out.append(h("p",{class:"small muted",style:"margin:0 2px"},"9 人座車高常接近 2 公尺：停室內、多層或機械式停車場前先看入口限高牌，露天平面場比較保險。按每一項可以跳到那天的行程。"));
+  for(const d of data.days){
+    const rows=[];
+    for(const l of d.lanes)for(const it of l.items)if(it.park)rows.push({it,lane:d.lanes.length>1?laneName(l):""});
+    if(!rows.length&&!d.stay.park)continue;
+    out.append(h("div",{class:"pday"},d.date+"　"+(d.short||d.title||"")));
+    for(const r of rows)out.append(h("div",{class:"prow",onclick:()=>goToItem(d.id,r.it.id),style:"cursor:pointer"},
+      h("div",{},r.it.time?h("span",{class:"tm"},r.it.time):null,h("span",{class:"n"},r.it.name),r.lane?h("span",{class:"small muted"},"　"+r.lane):null),h("div",{class:"tx"},r.it.park)));
+    if(d.stay.park)out.append(h("div",{class:"prow",onclick:()=>goToItem(d.id,null),style:"cursor:pointer"},h("div",{},h("span",{class:"tm"},"住宿"),h("span",{class:"n"},d.stay.name||d.stay.area)),h("div",{class:"tx"},d.stay.park)));
+  }
+  return out;
+}
+
+/* ================= weather ================= */
+const WX_LOC=[{n:"濟州市（機場、蓮洞、東門）",lat:33.4996,lng:126.5312,el:30},{n:"城山（日出峰、牛島）",lat:33.4586,lng:126.9400,el:20},{n:"西歸浦（市區、正房瀑布）",lat:33.2480,lng:126.5600,el:40},{n:"1100 高地（海拔約 1,100 m）",lat:33.3577,lng:126.4626,el:1100}];
+const WX_CODE=c=>c===0?"晴":c<=2?"晴時多雲":c===3?"陰":c<=48?"霧":c<=57?"毛毛雨":c<=67?"雨":c<=77?"雪":c<=82?"陣雨":c<=86?"陣雪":"雷雨";
+let wxCache=null;
+async function loadWx(){
+  if(wxCache&&Date.now()-wxCache.t<30*60e3)return wxCache.v;
+  const q=k=>WX_LOC.map(x=>x[k]).join(",");
+  const url=`https://api.open-meteo.com/v1/forecast?latitude=${q("lat")}&longitude=${q("lng")}&elevation=${q("el")}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,snowfall_sum,wind_speed_10m_max,sunrise,sunset&timezone=Asia%2FSeoul&wind_speed_unit=ms&forecast_days=16`;
+  const r=await fetch(url);if(!r.ok)throw new Error(r.status);const j=await r.json();const v=Array.isArray(j)?j:[j];wxCache={t:Date.now(),v};return v;
+}
+function renderWx(data){
+  const out=h("div",{class:"wx"});
+  const start=localStart();const nd=data.days.length;
+  out.append(h("p",{class:"small muted",style:"margin:0 2px"},start?"顯示行程這幾天的預報（出發日只存在這台裝置）。":"還沒設出發日，先顯示接下來 7 天。到「更多 → 出發日」設定後，會只顯示行程那幾天並標上 Day 1–6。",
+    " 預報來自 Open-Meteo，越接近出發越準；1100 高地看「雪」和「風」，出門前再看下面的官方連結。"));
+  const box=h("div",{},h("p",{class:"muted"},"天氣載入中…"));out.append(box);
+  loadWx().then(all=>{box.innerHTML="";
+    const dates=all[0].daily.time;let idx=dates.map((_,i)=>i);
+    if(start){const i0=dates.indexOf(start);idx=i0<0?[]:idx.slice(i0,i0+nd)}else idx=idx.slice(0,7);
+    if(!idx.length){box.append(h("p",{class:"muted"},start&&start>dates[dates.length-1]?"出發日還太遠，預報最多只到 16 天後，晚點再來看。":"這幾天的預報已經過了。"));return}
+    const label=i=>{const ds=dates[i];const dn=start?Math.round((new Date(ds)-new Date(start))/864e5)+1:0;const w="日一二三四五六"[new Date(ds+"T12:00:00").getDay()];return (dn?`Day ${dn}`:ds.slice(5).replace("-","/"))+`（${w}）`};
+    const sun=all[0].daily;
+    box.append(h("div",{class:"loc"},"日出・日落（濟州市）"),h("div",{class:"tblwrap"},h("table",{},h("tr",{},h("th",{},"日期"),h("th",{},"日出"),h("th",{},"日落")),
+      ...idx.map(i=>h("tr",{},h("td",{},label(i)),h("td",{},sun.sunrise[i].slice(11)),h("td",{},sun.sunset[i].slice(11)))))));
+    all.forEach((loc,k)=>{const dd=loc.daily;
+      box.append(h("div",{class:"loc"},WX_LOC[k].n),h("div",{class:"tblwrap"},h("table",{},
+        h("tr",{},h("th",{},"日期"),h("th",{},"天氣"),h("th",{},"高／低溫"),h("th",{},"降雨"),h("th",{},"降雪"),h("th",{},"風速")),
+        ...idx.map(i=>{const sn=dd.snowfall_sum[i]||0,wd=dd.wind_speed_10m_max[i]||0,pp=dd.precipitation_probability_max[i];
+          return h("tr",{},h("td",{},label(i)),h("td",{},WX_CODE(dd.weather_code[i])),h("td",{},`${Math.round(dd.temperature_2m_max[i])}° / ${Math.round(dd.temperature_2m_min[i])}°`),
+            h("td",{class:pp>=60?"bad":""},pp==null?"—":pp+"%"),h("td",{class:sn>0?"bad":""},sn>0?sn.toFixed(1)+" cm":"—"),h("td",{class:wd>=10?"bad":""},wd.toFixed(1)+" m/s"))}))))});
+    box.append(h("p",{class:"small muted"},"紅字：降雨機率 60% 以上、會下雪、風速 10 m/s 以上（戶外行程和牛島渡輪要注意）。"));
+  }).catch(()=>{box.innerHTML="";box.append(h("p",{class:"muted"},"天氣預報暫時載入不到，請用下面的官方連結查。"))});
+  const L=(t,u,d)=>h("div",{class:"lk"},h("a",{href:u,target:"_blank",rel:"noopener"},t+" ↗"),h("div",{},d));
+  out.append(h("div",{class:"loc"},"官方查詢（出發前一天和當天早上看）"),
+    L("韓國氣象廳 天氣網","https://www.weather.go.kr/w/index.do","搜尋「제주」看濟州、西歸浦的預報和天氣特報（大雪、強風特報）。"),
+    L("濟州警察廳 交通管制（1100 道路）","https://jjpolice.go.kr/jjpolice/notice/traffic.htm","找 1100도로：「정상」可以走；「소형 월동장구 착용」要有雪鏈；「소형 통제」有雪鏈也不能進，改走 ARTE 備案。"),
+    L("漢拏山國家公園","https://visithalla.jeju.go.kr/","步道開放、積雪情況。"),
+    L("9.81 PARK 營業時間","https://www.981park.com/operation","當天幾點開園、戶外賽車有沒有因天氣暫停。"),
+    L("Windy 風速、雨雲","https://www.windy.com/?33.38,126.55,9","看強風和雨雲移動，判斷牛島渡輪和戶外行程。"),
+    h("div",{class:"lk"},h("b",{},"牛島渡輪"),h("div",{},"海況不好會停航或減班。前一晚和當天早上打 064-782-5671 問，或到城山港售票處看公告。")));
+  return out;
+}
 /* ================= drag ================= */
 let sortables=[];
 function setupSortable(){
@@ -656,7 +737,7 @@ function openItem(id,addKey){
   if(!editable()){
     if(!loc)return;
     openDlg(h("div",{class:"eyebrow"},listLabel(data,loc.key)+(it.time?"・"+it.time:"")),h("h3",{},it.name),
-      it.desc?h("p",{style:"margin:0"},it.desc):null,it.by?h("div",{class:"small"},"提議人："+it.by):null,it.price?h("div",{},h("span",{class:"tix"},it.price)):null,
+      it.desc?h("p",{style:"margin:0"},it.desc):null,it.by?h("div",{class:"small"},"提議人："+it.by):null,it.price?h("div",{},h("span",{class:"tix"},it.price)):null,it.park?h("div",{class:"park"},h("b",{},"停車"),h("span",{},it.park)):null,
       it.map?h("div",{},"地圖：",mapLinks(it.map)):h("div",{class:"small muted"},"地圖：",mapLinks(it.name)),
       h("div",{class:"acts"},S.alt?null:h("button",{type:"button",class:"btn ghost left",onclick:()=>{dlg.close();S.edit=true;render();openItem(id)}},"修改"),h("button",{class:"btn"},"關閉")));
     return}
@@ -669,6 +750,7 @@ function openItem(id,addKey){
     field("名稱","f-name",it.name,{ph:"例如：道頭峰"}),
     h("label",{},"放在",sel),tf.el,
     field("說明","f-desc",it.desc,{area:1,ph:"要做什麼、車程、注意事項"}),
+    field("停車（選填）","f-park",it.park||"",{area:1,ph:"停哪裡、多少錢、限高"}),
     pf.el,field("地圖搜尋字（選填，韓文最準）","f-map",it.map,{ph:"例如 산굼부리"}),
     field("提議人（選填）","f-by",it.by||(loc?"":ls.get(LS_NAME)||""),{ph:"誰想去的"}),
     pk.el,
@@ -677,10 +759,10 @@ function openItem(id,addKey){
       h("button",{class:"btn ghost",value:"cancel"},"取消"),
       h("button",{type:"button",class:"btn tang",onclick:()=>{
         const name=v("f-name");if(!name){document.getElementById("f-name").focus();return}
-        const body={time:tf.get(),name,desc:v("f-desc"),price:pf.get(),map:v("f-map")};
+        const body={time:tf.get(),name,desc:v("f-desc"),price:pf.get(),map:v("f-map"),park:v("f-park")};
         const by=v("f-by");if(by&&!loc)ls.set(LS_NAME,by);
         const pos=pk.get();const to=sel.value;dlg.close();
-        const apply=item=>{if(by)item.by=by;else delete item.by;
+        const apply=item=>{if(by)item.by=by;else delete item.by;if(!item.park)delete item.park;
           if(gap.checked)item.gap=true;else delete item.gap;
           if(pos){if(item.lat!==pos.lat||item.lng!==pos.lng){item.lat=pos.lat;item.lng=pos.lng;delete item.approx}}
           else{delete item.lat;delete item.lng;delete item.approx}};
