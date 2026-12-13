@@ -728,7 +728,9 @@ function renderWx(data){
   out.append(h("div",{class:"loc"},"天氣用語說明"),h("div",{class:"gloss"},...WX_TERMS.map(([t,d])=>h("div",{class:"gi",id:"wxt-"+t},h("b",{},t),h("span",{},d)))));
   const L=(t,u,d)=>h("div",{class:"lk"},h("a",{href:u,target:"_blank",rel:"noopener"},t+" ↗"),h("div",{},d));
   out.append(h("div",{class:"loc"},"官方查詢（出發前一天和當天早上看）"),
-    L("韓國氣象廳 天氣網","https://www.weather.go.kr/w/index.do","搜尋「제주」看濟州、西歸浦的預報和天氣特報（大雪、強風特報）。"),
+    L("韓國氣象廳 濟州道中期預報","https://www.weather.go.kr/w/forecast/overall/mid-term.do?stnId1=184","官方的濟州預報：未來幾天哪幾天可能下雨、氣溫範圍。排程每 4 小時會照這裡更新各天的「待討論」。"),
+    L("韓國氣象廳 英文中期預報","https://www.kma.go.kr/neng/forecast/mid-term-forecast.do","英文版，表格裡 Jejudo 那一列有每天的天氣、降雨機率和高低溫。"),
+    L("韓國氣象廳 天氣網","https://www.weather.go.kr/w/index.do","搜尋「제주」看濟州、西歸浦的短期預報和天氣特報（大雪、強風、風浪特報）。首頁預設地區不一定是濟州，要先切換。"),
     L("濟州警察廳 交通管制（1100 道路）","https://jjpolice.go.kr/jjpolice/notice/traffic.htm","找 1100도로：「정상」可以走；「소형 월동장구 착용」要有雪鏈；「소형 통제」有雪鏈也不能進，改走 ARTE 備案。"),
     L("漢拏山國家公園","https://visithalla.jeju.go.kr/","步道開放、積雪情況。"),
     L("9.81 PARK 營業時間","https://www.981park.com/operation","當天幾點開園、戶外賽車有沒有因天氣暫停。"),
