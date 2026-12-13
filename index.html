@@ -12,7 +12,7 @@
 :root{
   --paper:#f2f4f3; --card:#ffffff; --ink:#1c2321; --muted:#5b6663; --line:#d5dcd9;
   --tang:#d9661f; --tang-soft:#fce6d4; --sea:#1d716f; --sea-soft:#d7ecea;
-  --flag:#9a3d22; --flag-soft:#f8e3da; --add:#2f7a3d; --add-soft:#dff0e1; --move:#2b5fa8; --move-soft:#dde8f7;
+  --flag:#9a3d22; --flag-soft:#f8e3da; --add:#2f7a3d; --add-soft:#dff0e1; --move:#2b5fa8; --move-soft:#dde8f7; --warn-soft:#fff3d6; --chip-bg:#efeae3;
   --f-display:"LXGW WenKai TC","Noto Serif TC",serif;
   --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
   --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
@@ -21,7 +21,7 @@
 @media (prefers-color-scheme:dark){:root{
   --paper:#131816; --card:#1b2220; --ink:#e6ebe9; --muted:#9ba7a3; --line:#2d3633;
   --tang:#f08a45; --tang-soft:#3a2416; --sea:#56b6b0; --sea-soft:#15302e;
-  --flag:#ef9a7c; --flag-soft:#3a2018; --add:#7cc98a; --add-soft:#173020; --move:#8fb4ee; --move-soft:#18253a; color-scheme:dark}}
+  --flag:#ef9a7c; --flag-soft:#3a2018; --add:#7cc98a; --add-soft:#173020; --move:#8fb4ee; --move-soft:#18253a; --warn-soft:#3a3016; --chip-bg:#262e2b; color-scheme:dark}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6;
@@ -122,12 +122,17 @@ header h1{font-size:clamp(28px,6vw,42px);line-height:1.1}
 .pk .prow,.wx .lk{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
 .pk .prow .n{font-weight:700}.pk .prow .tm{color:var(--muted);font-size:13px;margin-right:6px}
 .pk .prow .tx{font-size:14px;margin-top:3px;line-height:1.55}
+.wxterm{border:0;background:none;padding:0;font:inherit;color:inherit;text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}
+.wx th .wxterm{color:var(--muted);font-weight:600}
+.wx .gloss{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 12px}
+.wx .gi{display:grid;grid-template-columns:5.5em 1fr;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.55;border-radius:6px}
+.wx .gi:last-child{border-bottom:0}.wx .gi b{font-weight:700}
 .wx table{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .wx th,.wx td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
 .wx th{font-size:12px;color:var(--muted);font-weight:600}
 .wx .loc{margin:16px 2px 6px;font:700 15px/1.3 var(--f-body)}
 .wx .tblwrap{overflow-x:auto}
-.wx td.bad{color:#b4371c;font-weight:700}
+.wx td.bad{color:var(--flag);font-weight:700}
 .wx .lk a{font-weight:700;color:inherit}.wx .lk div{font-size:13.5px;color:var(--muted);margin-top:2px;line-height:1.5}
 .food .fhead{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:10px}
 .food .fil{display:flex;gap:6px;flex-wrap:wrap}
@@ -139,11 +144,11 @@ header h1{font-size:clamp(28px,6vw,42px);line-height:1.1}
 .food .fc .t{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 .food .fc .nm{font-weight:700;font-size:16px}
 .food .fc .ko{color:var(--muted,#6b7572);font-size:13px}
-.food .fc .tag{font-size:12px;padding:2px 8px;border-radius:999px;background:#f2ede6;color:#5b6663}
+.food .fc .tag{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--chip-bg);color:var(--muted)}
 .food .fc .tag.on{background:var(--tang-soft);color:var(--ink)}
 .food .fc .ln{font-size:14px;margin-top:6px;line-height:1.55}
 .food .fc .ln b{font-weight:600;color:var(--muted,#6b7572);margin-right:6px}
-.food .fc .ask{margin-top:8px;padding:8px 10px;border-radius:10px;background:#fff7e8;font-size:13.5px;line-height:1.5}
+.food .fc .ask{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--warn-soft);color:var(--ink);font-size:13.5px;line-height:1.5}
 .food .fc .tag.link{border:0;cursor:pointer;font:inherit;font-size:12px;text-decoration:underline;text-underline-offset:2px}
 .chip.foodlink{text-decoration:none;color:inherit;font-size:12px;padding:1px 8px;background:var(--tang-soft);border-color:transparent}
 @keyframes flashbg{0%{box-shadow:0 0 0 3px var(--tang)}100%{box-shadow:0 0 0 3px transparent}}
@@ -192,7 +197,7 @@ header.top .tt{min-width:0}
 .editsw svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .editsw.on{background:var(--ink);color:var(--paper);box-shadow:none}
 .editsw.off{opacity:.45;cursor:not-allowed;box-shadow:none}
-.edittip{position:absolute;right:0;top:calc(100% + 10px);background:var(--ink);color:var(--paper);font-size:13px;font-weight:700;padding:7px 12px;border-radius:8px;white-space:nowrap;z-index:11;animation:tipbob 1.6s ease-in-out infinite}
+.edittip{position:absolute;right:0;top:calc(100% + 10px);background:var(--ink);color:var(--paper);font-size:13px;font-weight:700;padding:7px 12px;border-radius:8px;white-space:nowrap;z-index:11;cursor:pointer;animation:tipbob 1.6s ease-in-out infinite}
 .edittip::before{content:"";position:absolute;right:22px;top:-6px;border:6px solid transparent;border-top:0;border-bottom-color:var(--ink)}
 @keyframes tipbob{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
 .editbar{display:flex;align-items:center;gap:10px;background:var(--ink);color:var(--paper);border-radius:10px;padding:9px 12px 9px 14px;font-size:14px}
@@ -378,6 +383,7 @@ function h(tag,attrs,...kids){const e=document.createElement(tag);
     else if(k==="text")e.textContent=v;else e.setAttribute(k,v===true?"":v);}
   for(const c of kids.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)))}
   return e}
+let tipDone=false;
 function toast(t){const el=$("#toast");el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2600)}
 const naver=q=>"https://map.naver.com/p/search/"+encodeURIComponent(q);
 const gmap=q=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);
@@ -467,7 +473,9 @@ function render(){
   const sw=$("#editmode");sw.checked=S.edit;sw.disabled=!!S.alt;
   $("#editsw").className="editsw"+(S.alt?" off":editable()?" on":"");
   $("#edit-lbl").textContent=editable()?"完成":"編輯行程";
-  $("#edittip").hidden=!!(S.alt||S.edit||ls.get("jeju-edit-seen"));
+  {const tip=$("#edittip");const n=+(ls.get("jeju-tip-n")||0);const show=!(S.alt||S.edit||ls.get("jeju-edit-seen")||n>=3||tipDone);
+   tip.hidden=!show;if(show&&!tip.dataset.on){tip.dataset.on=1;ls.set("jeju-tip-n",String(n+1));
+     tip.onclick=()=>{tipDone=true;tip.hidden=true;ls.set("jeju-edit-seen","1")};setTimeout(()=>{tipDone=true;tip.hidden=true},6000)}}
   document.body.classList.toggle("edit",editable());
   renderBanner(D);
   const main=$("#main");const keepX=main.querySelector(".board")?.scrollLeft||0;
@@ -670,7 +678,24 @@ function renderPark(data){
 
 /* ================= weather ================= */
 const WX_LOC=[{n:"濟州市（機場、蓮洞、東門）",lat:33.4996,lng:126.5312,el:30},{n:"城山（日出峰、牛島）",lat:33.4586,lng:126.9400,el:20},{n:"西歸浦（市區、正房瀑布）",lat:33.2480,lng:126.5600,el:40},{n:"1100 高地（海拔約 1,100 m）",lat:33.3577,lng:126.4626,el:1100}];
-const WX_CODE=c=>c===0?"晴":c<=2?"晴時多雲":c===3?"陰":c<=48?"霧":c<=57?"毛毛雨":c<=67?"雨":c<=77?"雪":c<=82?"陣雨":c<=86?"陣雪":"雷雨";
+const WX_CODE=c=>({0:"晴",1:"晴時多雲",2:"晴時多雲",3:"陰",45:"霧",48:"霧",51:"毛毛雨",53:"毛毛雨",55:"毛毛雨",56:"凍雨",57:"凍雨",61:"小雨",63:"中雨",65:"大雨",66:"凍雨",67:"凍雨",71:"小雪",73:"中雪",75:"大雪",77:"霰",80:"陣雨",81:"陣雨",82:"陣雨",85:"陣雪",86:"陣雪",95:"雷雨",96:"雷雨",99:"雷雨"})[c]||"—";
+const WX_TERMS=[
+ ["晴","天空幾乎沒有雲。"],["晴時多雲","有些雲，大部分時間看得到太陽。"],["陰","整片雲遮住太陽，但沒有下雨。（韓國氣象廳寫「흐림」）"],
+ ["霧","能見度不到 1 公里。開車要開霧燈、放慢；1100 道路很常起霧。"],
+ ["毛毛雨","很細的雨絲、雨量很少（每小時不到約 1 mm）。走一下不太用撐傘，待久了衣服會濕。"],
+ ["小雨","每小時不到 2.5 mm。撐傘就好，戶外行程大致照常。"],
+ ["中雨","每小時 2.5–7.6 mm。走在外面會很狼狽，9.81 戶外賽車、海邊步道要考慮改室內。"],
+ ["大雨","每小時超過 7.6 mm。戶外行程取消、開車放慢。"],
+ ["陣雨","一下子下很大、一下子停，通常不會下整天。可以先躲雨，等停了再走。"],
+ ["凍雨","雨一落地就結冰，路面會很滑。山路（1100 道路）特別危險，看到這個就改備案。"],
+ ["小雪","下雪但量少；平地通常不會積。1100 高地要有積雪才看得到雪景。"],["中雪","雪量中等，山上會積雪；1100 道路可能要雪鏈或管制。"],["大雪","雪量大，1100 道路很可能管制，不要上山。"],
+ ["霰","小小的冰粒，像保麗龍顆粒，打在身上會沙沙響。"],["陣雪","短時間下雪，會停。"],
+ ["雷雨","打雷閃電加大雨。戶外、海邊、山上都要避開。"],
+ ["降雨機率","這一天在這個地方下雨（0.1 mm 以上）的機率，不是「下多久」。60% 以上就要帶雨具、準備室內備案。"],
+ ["降雪","這一天累積的雪量（cm）。"],
+ ["風速","這一天最大的平均風速（不含陣風）。5 m/s 會覺得有風；10 m/s 撐傘困難、海邊很冷；海上風速到 14 m/s 以上，氣象廳通常發「風浪特報」，牛島渡輪很可能停航。"],
+ ["韓文預報用語","구름많음＝多雲；흐림＝陰；한때 비＝一陣子會下雨，不是整天；비/눈＝下雨或下雪，看氣溫；강수확률＝降雨機率。"]];
+function wxTerm(t){return h("button",{class:"wxterm",title:"點我看定義",onclick:()=>{const el=document.getElementById("wxt-"+t);if(el)flash(el)}},t)}
 let wxCache=null;
 async function loadWx(){
   if(wxCache&&Date.now()-wxCache.t<30*60e3)return wxCache.v;
@@ -694,12 +719,13 @@ function renderWx(data){
       ...idx.map(i=>h("tr",{},h("td",{},label(i)),h("td",{},sun.sunrise[i].slice(11)),h("td",{},sun.sunset[i].slice(11)))))));
     all.forEach((loc,k)=>{const dd=loc.daily;
       box.append(h("div",{class:"loc"},WX_LOC[k].n),h("div",{class:"tblwrap"},h("table",{},
-        h("tr",{},h("th",{},"日期"),h("th",{},"天氣"),h("th",{},"高／低溫"),h("th",{},"降雨"),h("th",{},"降雪"),h("th",{},"風速")),
+        h("tr",{},h("th",{},"日期"),h("th",{},"天氣"),h("th",{},"高／低溫"),h("th",{},wxTerm("降雨機率")),h("th",{},wxTerm("降雪")),h("th",{},wxTerm("風速"))),
         ...idx.map(i=>{const sn=dd.snowfall_sum[i]||0,wd=dd.wind_speed_10m_max[i]||0,pp=dd.precipitation_probability_max[i];
-          return h("tr",{},h("td",{},label(i)),h("td",{},WX_CODE(dd.weather_code[i])),h("td",{},`${Math.round(dd.temperature_2m_max[i])}° / ${Math.round(dd.temperature_2m_min[i])}°`),
+          return h("tr",{},h("td",{},label(i)),h("td",{},wxTerm(WX_CODE(dd.weather_code[i]))),h("td",{},`${Math.round(dd.temperature_2m_max[i])}° / ${Math.round(dd.temperature_2m_min[i])}°`),
             h("td",{class:pp>=60?"bad":""},pp==null?"—":pp+"%"),h("td",{class:sn>0?"bad":""},sn>0?sn.toFixed(1)+" cm":"—"),h("td",{class:wd>=10?"bad":""},wd.toFixed(1)+" m/s"))}))))});
-    box.append(h("p",{class:"small muted"},"紅字：降雨機率 60% 以上、會下雪、風速 10 m/s 以上（戶外行程和牛島渡輪要注意）。"));
+    box.append(h("p",{class:"small muted"},"紅字：降雨機率 60% 以上、會下雪、風速 10 m/s 以上（戶外行程和牛島渡輪要注意）。點表格裡的天氣或欄位名稱，可以看定義。"));
   }).catch(()=>{box.innerHTML="";box.append(h("p",{class:"muted"},"天氣預報暫時載入不到，請用下面的官方連結查。"))});
+  out.append(h("div",{class:"loc"},"天氣用語說明"),h("div",{class:"gloss"},...WX_TERMS.map(([t,d])=>h("div",{class:"gi",id:"wxt-"+t},h("b",{},t),h("span",{},d)))));
   const L=(t,u,d)=>h("div",{class:"lk"},h("a",{href:u,target:"_blank",rel:"noopener"},t+" ↗"),h("div",{},d));
   out.append(h("div",{class:"loc"},"官方查詢（出發前一天和當天早上看）"),
     L("韓國氣象廳 天氣網","https://www.weather.go.kr/w/index.do","搜尋「제주」看濟州、西歸浦的預報和天氣特報（大雪、強風特報）。"),
