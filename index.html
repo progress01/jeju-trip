@@ -127,6 +127,10 @@ header h1{font-size:clamp(28px,6vw,42px);line-height:1.1}
 .wx .gloss{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 12px}
 .wx .gi{display:grid;grid-template-columns:5.5em 1fr;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.55;border-radius:6px}
 .wx .gi:last-child{border-bottom:0}.wx .gi b{font-weight:700}
+.wx tr.here td{background:var(--tang-soft)}
+.wx .pin{font-size:12px}
+.wx table.sum td{vertical-align:top}.wx table.sum td:nth-child(2){white-space:normal;min-width:150px}
+.wx table.sum tr.cont td{border-top:0}
 .wx table{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .wx th,.wx td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
 .wx th{font-size:12px;color:var(--muted);font-weight:600}
@@ -706,14 +710,26 @@ async function loadWx(){
 function renderWx(data){
   const out=h("div",{class:"wx"});
   const start=localStart();const nd=data.days.length;
-  out.append(h("p",{class:"small muted",style:"margin:0 2px"},start?"顯示行程這幾天的預報（出發日只存在這台裝置）。":"還沒設出發日，先顯示接下來 7 天。到「更多 → 出發日」設定後，會只顯示行程那幾天並標上 Day 1–6。",
-    " 預報來自 Open-Meteo，越接近出發越準；1100 高地看「雪」和「風」，出門前再看下面的官方連結。"));
+  if(!start){const inp=h("input",{type:"date",style:"max-width:180px"});
+    inp.addEventListener("change",()=>{if(inp.value){ls.set(LS_START,inp.value);updateCountdown();render()}});
+    out.append(h("div",{class:"lk"},h("b",{},"先設定出發日（Day 1）"),h("div",{},"設好才知道哪一天在哪裡，表格會直接標出 Day 1–6。日期只存在這台裝置，不會公開。"),h("div",{style:"margin-top:6px"},inp)))}
+  out.append(h("p",{class:"small muted",style:"margin:0 2px"},"預報來自 Open-Meteo，越接近出發越準；出門前再看下面的官方連結。"));
   const box=h("div",{},h("p",{class:"muted"},"天氣載入中…"));out.append(box);
   loadWx().then(all=>{box.innerHTML="";
     const dates=all[0].daily.time;let idx=dates.map((_,i)=>i);
     if(start){const i0=dates.indexOf(start);idx=i0<0?[]:idx.slice(i0,i0+nd)}else idx=idx.slice(0,7);
     if(!idx.length){box.append(h("p",{class:"muted"},start&&start>dates[dates.length-1]?"出發日還太遠，預報最多只到 16 天後，晚點再來看。":"這幾天的預報已經過了。"));return}
     const label=i=>{const ds=dates[i];const dn=start?Math.round((new Date(ds)-new Date(start))/864e5)+1:0;const w="日一二三四五六"[new Date(ds+"T12:00:00").getDay()];return (dn?`Day ${dn}`:ds.slice(5).replace("-","/"))+`（${w}）`};
+    const dayOf=i=>start?Math.round((new Date(dates[i])-new Date(start))/864e5):-1;
+    if(start){const rows=[];
+      idx.forEach(i=>{const d=data.days[dayOf(i)];if(!d)return;(d.wx||[]).forEach((w,j)=>{const dd=all[w.loc]&&all[w.loc].daily;if(!dd)return;
+        const sn=dd.snowfall_sum[i]||0,wd=dd.wind_speed_10m_max[i]||0,pp=dd.precipitation_probability_max[i];
+        rows.push(h("tr",{class:j?"cont":""},h("td",{},j?"":label(i)),h("td",{},h("div",{},w.when+"・"+WX_LOC[w.loc].n.replace(/（.*$/,"")),h("div",{class:"small muted"},w.what)),
+          h("td",{},wxTerm(WX_CODE(dd.weather_code[i]))),h("td",{},`${Math.round(dd.temperature_2m_max[i])}° / ${Math.round(dd.temperature_2m_min[i])}°`),
+          h("td",{class:pp>=60?"bad":""},pp==null?"—":pp+"%"),h("td",{class:sn>0?"bad":""},sn>0?sn.toFixed(1)+" cm":"—"),h("td",{class:wd>=10?"bad":""},wd.toFixed(1)+" m/s")))})});
+      box.append(h("div",{class:"loc"},"每天在哪裡＋那裡的天氣"),h("p",{class:"small muted",style:"margin:0 2px 6px"},"照行程預計的位置，挑最近的預報點。下面四個地點的表格裡，我們那天會在的列有橘色標記。"),
+        h("div",{class:"tblwrap"},h("table",{class:"sum"},h("tr",{},h("th",{},"日期"),h("th",{},"預計在哪"),h("th",{},"天氣"),h("th",{},"高／低溫"),h("th",{},wxTerm("降雨機率")),h("th",{},wxTerm("降雪")),h("th",{},wxTerm("風速"))),...rows)))}
+    const here=(k,i)=>{const d=data.days[dayOf(i)];return d&&(d.wx||[]).some(w=>w.loc===k)};
     const sun=all[0].daily;
     box.append(h("div",{class:"loc"},"日出・日落（濟州市）"),h("div",{class:"tblwrap"},h("table",{},h("tr",{},h("th",{},"日期"),h("th",{},"日出"),h("th",{},"日落")),
       ...idx.map(i=>h("tr",{},h("td",{},label(i)),h("td",{},sun.sunrise[i].slice(11)),h("td",{},sun.sunset[i].slice(11)))))));
@@ -721,7 +737,7 @@ function renderWx(data){
       box.append(h("div",{class:"loc"},WX_LOC[k].n),h("div",{class:"tblwrap"},h("table",{},
         h("tr",{},h("th",{},"日期"),h("th",{},"天氣"),h("th",{},"高／低溫"),h("th",{},wxTerm("降雨機率")),h("th",{},wxTerm("降雪")),h("th",{},wxTerm("風速"))),
         ...idx.map(i=>{const sn=dd.snowfall_sum[i]||0,wd=dd.wind_speed_10m_max[i]||0,pp=dd.precipitation_probability_max[i];
-          return h("tr",{},h("td",{},label(i)),h("td",{},wxTerm(WX_CODE(dd.weather_code[i]))),h("td",{},`${Math.round(dd.temperature_2m_max[i])}° / ${Math.round(dd.temperature_2m_min[i])}°`),
+          const hr=here(k,i);return h("tr",{class:hr?"here":""},h("td",{},label(i),hr?h("span",{class:"pin"}," 📍"):null),h("td",{},wxTerm(WX_CODE(dd.weather_code[i]))),h("td",{},`${Math.round(dd.temperature_2m_max[i])}° / ${Math.round(dd.temperature_2m_min[i])}°`),
             h("td",{class:pp>=60?"bad":""},pp==null?"—":pp+"%"),h("td",{class:sn>0?"bad":""},sn>0?sn.toFixed(1)+" cm":"—"),h("td",{class:wd>=10?"bad":""},wd.toFixed(1)+" m/s"))}))))});
     box.append(h("p",{class:"small muted"},"紅字：降雨機率 60% 以上、會下雪、風速 10 m/s 以上（戶外行程和牛島渡輪要注意）。點表格裡的天氣或欄位名稱，可以看定義。"));
   }).catch(()=>{box.innerHTML="";box.append(h("p",{class:"muted"},"天氣預報暫時載入不到，請用下面的官方連結查。"))});
