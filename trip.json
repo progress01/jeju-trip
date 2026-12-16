@@ -2173,6 +2173,23 @@
    ],
    "dayId": "d1218",
    "itemId": "i038"
+  },
+  {
+   "id": "f38",
+   "area": "東線（往 London Bagel、城山）",
+   "cat": "咖啡",
+   "name": "Seogwipean Bakery",
+   "ko": "서귀피안 베이커리",
+   "eat": "鹽奶油麵包、濟州抹茶可頌、提拉米蘇可頌；飲料有 Sunrise Ice Tea、Seogwipeanade（部分咖啡偏甜）",
+   "day": "Day 3 下午（涉地可支之後）",
+   "status": "已排入",
+   "hours": "08:00–19:00",
+   "price": "",
+   "link": "https://maps.google.com/maps?cid=6950108595450170322",
+   "note": "신양로122번길 17 2樓（新陽海邊，涉地可支旁），二樓整面落地窗看海；店門口免費停車場、車位多；輪椅可以進入",
+   "ask": [],
+   "dayId": "d1217",
+   "itemId": "s026"
   }
  ]
 }
