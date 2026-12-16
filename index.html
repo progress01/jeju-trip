@@ -717,8 +717,10 @@ function renderWx(data){
   const box=h("div",{},h("p",{class:"muted"},"天氣載入中…"));out.append(box);
   loadWx().then(all=>{box.innerHTML="";
     const dates=all[0].daily.time;let idx=dates.map((_,i)=>i);
-    if(start){const i0=dates.indexOf(start);idx=i0<0?[]:idx.slice(i0,i0+nd)}else idx=idx.slice(0,7);
+    const off=ds=>Math.round((new Date(ds)-new Date(start))/864e5);
+    if(start){idx=idx.filter(i=>{const o=off(dates[i]);return o>=0&&o<nd})}else idx=idx.slice(0,7);
     if(!idx.length){box.append(h("p",{class:"muted"},start&&start>dates[dates.length-1]?"出發日還太遠，預報最多只到 16 天後，晚點再來看。":"這幾天的預報已經過了。"));return}
+    if(start&&off(dates[idx[0]])>0)box.append(h("p",{class:"small muted",style:"margin:0 2px 6px"},`Day 1${off(dates[idx[0]])>1?"–"+off(dates[idx[0]]):""} 已經過了，下面從今天 Day ${off(dates[idx[0]])+1} 開始。`));
     const label=i=>{const ds=dates[i];const dn=start?Math.round((new Date(ds)-new Date(start))/864e5)+1:0;const w="日一二三四五六"[new Date(ds+"T12:00:00").getDay()];return (dn?`Day ${dn}`:ds.slice(5).replace("-","/"))+`（${w}）`};
     const dayOf=i=>start?Math.round((new Date(dates[i])-new Date(start))/864e5):-1;
     if(start){const rows=[];
