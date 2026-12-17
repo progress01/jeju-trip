@@ -391,7 +391,11 @@ let tipDone=false;
 function toast(t){const el=$("#toast");el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2600)}
 const naver=q=>"https://map.naver.com/p/search/"+encodeURIComponent(q);
 const gmap=q=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);
-const mapLinks=q=>q?h("span",{class:"maps"},h("a",{href:naver(q),target:"_blank",rel:"noopener"},"Naver"),h("a",{href:gmap(q),target:"_blank",rel:"noopener"},"Google")):null;
+const kakao=(n,la,ln)=>"https://map.kakao.com/link/map/"+encodeURIComponent((n||"地點").replace(/,/g," "))+","+la+","+ln;
+const gll=(la,ln)=>"https://www.google.com/maps/search/?api=1&query="+la+"%2C"+ln;
+/* 有座標就用座標開地圖（手機一定落在正確位置），沒有才用名字搜尋 */
+const mapLinks=(q,o)=>{const ll=o&&o.lat!=null&&o.lng!=null;if(!q&&!ll)return null;const A=(u,t)=>h("a",{href:u,target:"_blank",rel:"noopener"},t);
+  return h("span",{class:"maps"},q?A(naver(q),"Naver"):null,ll?A(kakao(o.name||q,o.lat,o.lng),"Kakao"):null,A(ll?gll(o.lat,o.lng):gmap(q),"Google"))};
 
 function shown(){return S.alt?S.alt.data:(S.draft||S.pub)}
 function editable(){return S.edit&&!S.alt}
@@ -532,7 +536,7 @@ function cardEl(it,mark,detailed){
       detailed&&it.desc?h("span",{class:"desc"},it.desc):null,
       it.price?h("div",{},h("span",{class:"tix"},it.price)):null,
       detailed&&it.park?h("div",{class:"park"},h("b",{},"停車"),h("span",{},it.park)):null,
-      detailed&&it.map?h("div",{style:"margin-top:3px"},mapLinks(it.map),it.approx?h("span",{class:"approx"}," 位置是大概的"):null):null,
+      detailed&&(it.map||it.lat!=null)?h("div",{style:"margin-top:3px"},mapLinks(it.map,it),it.approx?h("span",{class:"approx"}," 位置是大概的"):null):null,
       detailed?foodChips(it.id):null));
 }
 function foodChips(iid){const fs=(shown().foods||[]).filter(f=>f.itemId===iid);if(!fs.length)return null;
@@ -571,7 +575,7 @@ function renderDayView(data,mark){
   const chips=h("div",{class:"daychips"},data.days.map(x=>h("button",{"aria-pressed":String(x.id===d.id),onclick:()=>{S.day=x.id;render()}},x.date+" "+x.short)));
   const head=h("div",{class:"dayhead"},
     h("div",{},h("div",{class:"eyebrow"},d.date+"（"+d.dow+"）"),h("h2",{},d.title)),
-    h("div",{class:"stay"},h("span",{class:"muted small"},"住宿・"+(d.stay.area||"—")),d.stay.name?h("b",{},d.stay.name):null,d.stay.note?h("span",{class:"muted small"},d.stay.note):null,d.stay.park?h("span",{class:"park small"},h("b",{},"停車"),h("span",{},d.stay.park)):null,mapLinks(d.stay.map),
+    h("div",{class:"stay"},h("span",{class:"muted small"},"住宿・"+(d.stay.area||"—")),d.stay.name?h("b",{},d.stay.name):null,d.stay.note?h("span",{class:"muted small"},d.stay.note):null,d.stay.park?h("span",{class:"park small"},h("b",{},"停車"),h("span",{},d.stay.park)):null,mapLinks(d.stay.map,d.stay),
       editable()?h("button",{class:"btn ghost",style:"margin-top:6px",onclick:()=>openDay(d.id)},"編輯這天"):null));
   const lanes=h("div",{class:"lanes dv"},d.lanes.map(l=>h("div",{class:"lanebox"},
     (d.lanes.length>1||l.label)?h("h3",{},h("span",{},l.label||"",d.decided&&d.decided.lane===l.id?h("span",{class:"pill ok",style:"margin-left:8px;vertical-align:3px"},"已定案"):null),
@@ -784,7 +788,7 @@ function openItem(id,addKey){
     if(!loc)return;
     openDlg(h("div",{class:"eyebrow"},listLabel(data,loc.key)+(it.time?"・"+it.time:"")),h("h3",{},it.name),
       it.desc?h("p",{style:"margin:0"},it.desc):null,it.by?h("div",{class:"small"},"提議人："+it.by):null,it.price?h("div",{},h("span",{class:"tix"},it.price)):null,it.park?h("div",{class:"park"},h("b",{},"停車"),h("span",{},it.park)):null,
-      it.map?h("div",{},"地圖：",mapLinks(it.map)):h("div",{class:"small muted"},"地圖：",mapLinks(it.name)),
+      it.map||it.lat!=null?h("div",{},"地圖：",mapLinks(it.map,it)):h("div",{class:"small muted"},"地圖：",mapLinks(it.name)),
       h("div",{class:"acts"},S.alt?null:h("button",{type:"button",class:"btn ghost left",onclick:()=>{dlg.close();S.edit=true;render();openItem(id)}},"修改"),h("button",{class:"btn"},"關閉")));
     return}
   const curKey=loc?loc.key:addKey;
